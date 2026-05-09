@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "709901719903",
+    "firebase_url": "https://spanner-811e6-default-rtdb.firebaseio.com",
+    "project_id": "spanner-811e6",
+    "storage_bucket": "spanner-811e6.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:709901719903:android:d69260585f28a4f1b47eea",
+        "android_client_info": {
+          "package_name": "com.example.spanner"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCnK4VLZpreuYj1KMiNQOm-B9ADoaK58oE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
