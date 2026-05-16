@@ -11,7 +11,7 @@ class JobOrder extends StatefulWidget {
 }
 
 class _JobOrderState extends State<JobOrder> {
-  AppBarToggle _currentscreen = AppBarToggle.Orders;
+  // AppBarToggle _currentscreen = AppBarToggle.Orders;
   @override
   Widget build(BuildContext context) {
     return Scaffold(

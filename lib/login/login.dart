@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:spanner/forgotpassword/forgotpassword.dart';
-import 'package:spanner/home/home.dart';
+
 import 'package:spanner/services/globalvariables.dart';
 import 'package:spanner/signup/signup.dart';
-import 'package:firebase_core/firebase_core.dart';
+
 import 'package:firebase_database/firebase_database.dart';
 import 'package:path_provider/path_provider.dart';
 import 'dart:io';
@@ -14,8 +14,8 @@ import 'package:spanner/workshopdashboard/workshopdashboard.dart';
 class SpannerLoginScreen extends StatelessWidget {
   SpannerLoginScreen({super.key});
 
-  TextEditingController emailid = TextEditingController();
-  TextEditingController password = TextEditingController();
+  final TextEditingController emailid = TextEditingController();
+  final TextEditingController password = TextEditingController();
 
   @override
   Widget build(BuildContext context) {
@@ -220,7 +220,11 @@ class SpannerLoginScreen extends StatelessWidget {
     );
   }
 
-  Future<void> LoginUser(email, password, BuildContext context) async {
+  Future<void> LoginUser(
+    String email,
+    String password,
+    BuildContext context,
+  ) async {
     DatabaseReference ref = FirebaseDatabase.instance.ref();
 
     final snapshot = await ref
@@ -237,6 +241,7 @@ class SpannerLoginScreen extends StatelessWidget {
       // writeData(data);`
 
       data.forEach((key, value) {
+        print('$key $value');
         final user = value as Map;
 
         if (user['password'] == password) {
@@ -246,18 +251,24 @@ class SpannerLoginScreen extends StatelessWidget {
 
       // print(readData());
       if (isValidUser) {
-        saveLogin(email, password);
+        //print('hi');
+
+        await saveLogin(data);
+        // print('hi2');
         // print('email ${await getLogin('email')}');
         // print('pasword ${await getLogin('password')}');
+        if (!context.mounted) return;
         Navigator.of(context).pushReplacement(
           MaterialPageRoute(builder: (context) => WorkshopDashboard()),
         );
       } else {
+        if (!context.mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text("Invalid email or password")),
         );
       }
     } else {
+      if (!context.mounted) return;
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(const SnackBar(content: Text("User not found")));
@@ -266,7 +277,6 @@ class SpannerLoginScreen extends StatelessWidget {
 
   Future<String> getFilePath() async {
     final dir = await getApplicationDocumentsDirectory();
-    print(dir);
     return "${dir.path}/logindetails.txt";
   }
 
@@ -286,10 +296,19 @@ class SpannerLoginScreen extends StatelessWidget {
     return "";
   }
 
-  Future<void> saveLogin(String email, String password) async {
+  Future<void> saveLogin(Map data) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('email', email);
-    await prefs.setString('password', password);
+    data.forEach((key, value) async {
+      final user = value as Map;
+      // print("${user['email']},${user['password']},${user['mobileno']}");
+      //if (user['email'] || user['email'] || user['email'])
+
+      await prefs.setString('email', user['email']!);
+      await prefs.setString('workshopname', user['workshopname']!);
+      await prefs.setString('ownername', user['ownername']!);
+      await prefs.setString('password', user['password']!.toString());
+      await prefs.setString('mobileno', user['mobileno']!.toString());
+    });
   }
 
   Future<String?> getLogin(String data) async {

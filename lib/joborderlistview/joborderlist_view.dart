@@ -1,71 +1,89 @@
+import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 
-class SpannerDashboardScreen extends StatelessWidget {
-  const SpannerDashboardScreen({super.key});
+class JobOrderList extends StatelessWidget {
+  JobOrderList({super.key});
+  List<Map<dynamic, dynamic>> jobcard = [];
 
   final Color primaryBlue = const Color(0xFF2840A9);
   final Color textGrey = const Color(0xFF8895A7);
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            _buildHeader(),
-            const SizedBox(height: 16),
-            _buildTabs(),
-            const SizedBox(height: 16),
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                children: [
-                  _buildJobCard(
-                    jobId: '#SPN-402',
-                    bikeName: 'Yamaha MT-07',
-                    customerName: 'Marcus V.',
-                    stageText: 'In Repair',
-                    stageColor: const Color(0xFFE76523),
-                    stageBgColor: const Color(0xFFFEF5ED),
-                    stageIndex: 1, // 0-based index for the 4 segments
-                    footerLeftIcon: Icons.access_time_filled,
-                    footerLeftText: 'Started 2h ago',
-                    footerRightText: 'Next: Quality Check',
+    return FutureBuilder(
+      future: getJobCards(),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(child: CircularProgressIndicator());
+        }
+
+        print(jobcard);
+        return Scaffold(
+          body: SafeArea(
+            child: Column(
+              children: [
+                // _buildHeader(),
+                // const SizedBox(height: 16),
+                _buildTabs(),
+                const SizedBox(height: 16),
+                Expanded(
+                  child: ListView.builder(
+                    itemBuilder: (context, index) {
+                      return _buildJobCard(
+                        jobId: jobcard[index]['DocNo'],
+                        bikeName: jobcard[index]['vehicleno'],
+                        customerName: jobcard[index]['customername'],
+                        stageText: 'In Repair',
+                        stageColor: const Color(0xFFE76523),
+                        stageBgColor: const Color(0xFFFEF5ED),
+                        stageIndex: 1, // 0-based index for the 4 segments
+                        footerLeftIcon: Icons.access_time_filled,
+                        footerLeftText: 'Started 2h ago',
+                        footerRightText: 'Next: Quality Check',
+                      );
+                    },
+                    itemCount: jobcard.length,
                   ),
-                  _buildJobCard(
-                    jobId: '#SPN-398',
-                    bikeName: 'Ducati Panigale V4',
-                    customerName: 'Sarah Jenkins',
-                    stageText: 'Quality Check',
-                    stageColor: const Color(0xFF2C64E3),
-                    stageBgColor: const Color(0xFFEEF3FD),
-                    stageIndex: 2,
-                    footerLeftIcon: Icons.fact_check,
-                    footerLeftText: 'Ready for testing',
-                    footerRightText: 'Next: Ready',
-                  ),
-                  _buildJobCard(
-                    jobId: '#SPN-385',
-                    bikeName: 'Honda CB500X',
-                    customerName: 'Leo G.',
-                    stageText: 'READY FOR PICKUP',
-                    stageColor: const Color(0xFF14A346),
-                    stageBgColor: const Color(0xFFEAF8ED),
-                    stageIndex: 3,
-                    footerLeftIcon: Icons.check_circle,
-                    footerLeftText: 'Invoice Ready',
-                    footerRightText: 'Archive',
-                    footerRightIcon: Icons.archive,
-                    isCompleted: true,
-                  ),
-                  const SizedBox(height: 20),
-                ],
-              ),
+
+                  // (
+                  //   padding: const EdgeInsets.symmetric(horizontal: 20),
+                  //   children:
+                  //   _buildJobCard(
+                  //     jobId: '#SPN-398',
+                  //     bikeName: 'Ducati Panigale V4',
+                  //     customerName: 'Sarah Jenkins',
+                  //     stageText: 'Quality Check',
+                  //     stageColor: const Color(0xFF2C64E3),
+                  //     stageBgColor: const Color(0xFFEEF3FD),
+                  //     stageIndex: 2,
+                  //     footerLeftIcon: Icons.fact_check,
+                  //     footerLeftText: 'Ready for testing',
+                  //     footerRightText: 'Next: Ready',
+                  //   ),
+                  //   },
+                  //   _buildJobCard(
+                  //     jobId: '#SPN-385',
+                  //     bikeName: 'Honda CB500X',
+                  //     customerName: 'Leo G.',
+                  //     stageText: 'READY FOR PICKUP',
+                  //     stageColor: const Color(0xFF14A346),
+                  //     stageBgColor: const Color(0xFFEAF8ED),
+                  //     stageIndex: 3,
+                  //     footerLeftIcon: Icons.check_circle,
+                  //     footerLeftText: 'Invoice Ready',
+                  //     footerRightText: 'Archive',
+                  //     footerRightIcon: Icons.archive,
+                  //     isCompleted: true,
+                  //   ),
+                  //   const SizedBox(height: 20),
+                  // ],
+                ),
+              ],
             ),
-          ],
-        ),
-      ),
-      bottomNavigationBar: _buildBottomNav(),
+          ),
+          // bottomNavigationBar: _buildBottomNav(),
+        );
+      },
     );
   }
 
@@ -402,5 +420,22 @@ class SpannerDashboardScreen extends StatelessWidget {
         ),
       ],
     );
+  }
+
+  Future<void> getJobCards() async {
+    DatabaseReference ref = FirebaseDatabase.instance.ref();
+    final snapshot = await ref.child('job card').get();
+
+    if (snapshot.exists) {
+      final data = snapshot.value as Map;
+      print('from job $data');
+      data.forEach((key, value) {
+        final data = value as Map;
+        print(data);
+        jobcard.add(value);
+        print(jobcard);
+      });
+      print(jobcard);
+    }
   }
 }

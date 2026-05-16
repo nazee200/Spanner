@@ -1,6 +1,5 @@
 import 'dart:ui';
 
-enum AppBarToggle { Orders, Business }
-
-late String? ShopName = 'Moto Sport';
+String appversion = '1.0.0';
+String? shopName = '';
 final firstColor = Color(0xFF1F4FBF);

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:spanner/home/home.dart';
 import 'package:spanner/joborder/joborder_original_view.dart';
+import 'package:spanner/joborderlistview/joborderlist_view.dart';
 import 'package:spanner/settings/settings.dart';
 import 'package:spanner/splash/splash.dart';
 
@@ -13,7 +14,7 @@ class WorkshopDashboard extends StatefulWidget {
 
 class _WorkshopDashboardState extends State<WorkshopDashboard> {
   int _currentindex = 0;
-  final Screen = [HomeScreen(), SplashScreen(), Text('Jobs'), SettingsScreen()];
+  final Screen = [HomeScreen(), JobOrderList(), SettingsScreen()];
 
   @override
   Widget build(BuildContext context) {
@@ -74,10 +75,10 @@ class _WorkshopDashboardState extends State<WorkshopDashboard> {
             icon: Icon(Icons.assignment_outlined),
             label: 'JOBS',
           ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.shopping_bag_outlined),
-            label: 'STOCK',
-          ),
+          // BottomNavigationBarItem(
+          //   icon: Icon(Icons.shopping_bag_outlined),
+          //   label: 'STOCK',
+          // ),
           BottomNavigationBarItem(
             icon: Icon(Icons.settings_outlined),
             label: 'SETTINGS',

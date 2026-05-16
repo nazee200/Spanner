@@ -1,4 +1,6 @@
+import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
+import 'package:spanner/services/commonfunction.dart';
 
 class NewJobCardScreen extends StatelessWidget {
   const NewJobCardScreen({super.key});
@@ -11,6 +13,11 @@ class NewJobCardScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    TextEditingController customername = TextEditingController();
+    TextEditingController customermobileno = TextEditingController();
+    TextEditingController vehicleno = TextEditingController();
+    TextEditingController jobdescription = TextEditingController();
+
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.transparent,
@@ -40,12 +47,17 @@ class NewJobCardScreen extends StatelessWidget {
             // --- CUSTOMER DETAILS SECTION ---
             _buildSectionHeader(Icons.person, 'CUSTOMER DETAILS'),
             const SizedBox(height: 16),
-            _buildInputField(label: 'FULL NAME', hintText: 'e.g. John Doe'),
+            _buildInputField(
+              label: 'FULL NAME',
+              hintText: 'e.g. John Doe',
+              widgetcontroller: customername,
+            ),
             const SizedBox(height: 16),
             _buildInputField(
               label: 'PHONE NUMBER',
               hintText: '+1 (555) 000-0000',
               keyboardType: TextInputType.phone,
+              widgetcontroller: customermobileno,
             ),
             const SizedBox(height: 32),
 
@@ -55,6 +67,7 @@ class NewJobCardScreen extends StatelessWidget {
             _buildInputField(
               label: 'BIKE MODEL & YEAR',
               hintText: 'e.g. Yamaha R1 2023',
+              widgetcontroller: vehicleno,
             ),
             const SizedBox(height: 32),
 
@@ -65,6 +78,7 @@ class NewJobCardScreen extends StatelessWidget {
               label: 'DESCRIBE THE ISSUE',
               hintText: 'Describe symptoms or specific\nrequests...',
               maxLines: 4,
+              widgetcontroller: jobdescription,
             ),
             const SizedBox(height: 32),
 
@@ -74,7 +88,13 @@ class NewJobCardScreen extends StatelessWidget {
               height: 56,
               child: ElevatedButton(
                 onPressed: () {
-                  // Handle save and start action
+                  saveJobCard(
+                    customername.text,
+                    customermobileno.text,
+                    vehicleno.text,
+                    jobdescription.text,
+                    context,
+                  );
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: darkBlue,
@@ -139,6 +159,7 @@ class NewJobCardScreen extends StatelessWidget {
     required String label,
     required String hintText,
     int maxLines = 1,
+    required TextEditingController widgetcontroller,
     TextInputType keyboardType = TextInputType.text,
   }) {
     return Column(
@@ -155,6 +176,7 @@ class NewJobCardScreen extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         TextField(
+          controller: widgetcontroller,
           maxLines: maxLines,
           keyboardType: keyboardType,
           style: const TextStyle(fontSize: 14, color: Colors.black87),
@@ -183,5 +205,71 @@ class NewJobCardScreen extends StatelessWidget {
         ),
       ],
     );
+  }
+
+  Future<void> saveJobCard(
+    String customername,
+    String customermobileno,
+    String vehicleno,
+    String jobdescription,
+    BuildContext context,
+  ) async {
+    if (customername.trim().isEmpty ||
+        customermobileno.trim().isEmpty ||
+        vehicleno.trim().isEmpty ||
+        jobdescription.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Kindly Provide all the data")),
+      );
+      return;
+    }
+
+    final List<Map<String, dynamic>> docNoGeneration;
+    String docno = '';
+    String prefix = '';
+    String suffix = '';
+    int docperiodicno = 1;
+
+    bool IsValid = true;
+    DatabaseReference ref = FirebaseDatabase.instance.ref();
+
+    if (!context.mounted) return;
+
+    docNoGeneration = await getDocno('job card');
+
+    docNoGeneration.forEach((element) {
+      final data = element as Map;
+      print(data);
+      if (data['status'] == '404') {
+        IsValid = false;
+      } else {
+        docno = data['DocNo'] ?? '';
+        prefix = data['DocPrefix'] ?? '';
+        suffix = data['DocSuffix'] ?? '';
+        docperiodicno = data['DocPeriodicNo'] ?? 0;
+        print('$docno ,$prefix ,$docperiodicno , $suffix');
+      }
+    });
+
+    if (IsValid) {
+      await ref.child('job card').push().set({
+        "customername": customername,
+        "customermobileno": customermobileno,
+        "vehicleno": vehicleno,
+        "statusid": 17,
+        "DocPeriodicNo": docperiodicno,
+        "DocPrefix": prefix,
+        "DocSuffix": suffix,
+        "DocNo": docno,
+      });
+
+      if (!context.mounted) return;
+
+      Navigator.of(context).pop();
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Job Card Created Successfully!!!")),
+      );
+    }
   }
 }

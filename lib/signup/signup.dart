@@ -4,10 +4,11 @@ import 'package:spanner/login/login.dart';
 
 class WorkshopSignupScreen extends StatelessWidget {
   WorkshopSignupScreen({super.key});
-  TextEditingController password = TextEditingController();
-  TextEditingController email = TextEditingController();
-  TextEditingController workshopname = TextEditingController();
-  TextEditingController ownername = TextEditingController();
+  final TextEditingController password = TextEditingController();
+  final TextEditingController email = TextEditingController();
+  final TextEditingController workshopname = TextEditingController();
+  final TextEditingController ownername = TextEditingController();
+  final TextEditingController mobileno = TextEditingController();
 
   @override
   Widget build(BuildContext context) {
@@ -59,13 +60,13 @@ class WorkshopSignupScreen extends StatelessWidget {
               const SizedBox(height: 8),
 
               /// 🔹 Subtitle
-              const Text(
-                "Join the elegant network for\nprofessional motorcycle mechanics.",
-                textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.grey, fontSize: 13),
-              ),
+              // const Text(
+              //   "Join the elegant network for\nprofessional motorcycle mechanics.",
+              //   textAlign: TextAlign.center,
+              //   style: TextStyle(color: Colors.grey, fontSize: 13),
+              // ),
 
-              const SizedBox(height: 30),
+              //   const SizedBox(height: 30),
 
               /// 🔹 Workshop Name
               _label("WORKSHOP NAME"),
@@ -76,6 +77,12 @@ class WorkshopSignupScreen extends StatelessWidget {
               /// 🔹 Owner Name
               _label("OWNER NAME"),
               _input("Enter Owner Name", ownername),
+
+              const SizedBox(height: 16),
+
+              /// 🔹 Mobile NO
+              _label("MOBILE NO"),
+              _input("Enter Mobile No", mobileno),
 
               const SizedBox(height: 16),
 
@@ -94,7 +101,9 @@ class WorkshopSignupScreen extends StatelessWidget {
                   hintText: "Enter Password",
                   filled: true,
                   fillColor: Colors.white,
-                  suffixIcon: const Icon(Icons.visibility_outlined),
+                  suffixIcon: const InkWell(
+                    child: Icon(Icons.visibility_outlined),
+                  ),
                   contentPadding: const EdgeInsets.symmetric(
                     vertical: 16,
                     horizontal: 14,
@@ -133,6 +142,7 @@ class WorkshopSignupScreen extends StatelessWidget {
                         password.text,
                         ownername.text,
                         workshopname.text,
+                        mobileno.text,
                         context,
                       );
                     },
@@ -232,15 +242,24 @@ class WorkshopSignupScreen extends StatelessWidget {
   }
 
   Future<void> saveUser(
-    email,
-    password,
-    ownername,
-    workshopname,
+    String email,
+    String password,
+    String ownername,
+    String workshopname,
+    String mobileno,
     BuildContext context,
   ) async {
-    print('$email $password $ownername $workshopname');
+    print('$email $password $ownername $workshopname $mobileno');
 
-    if (workshopname.trim().isEmpty || ownername.trim().isEmpty) return;
+    if (workshopname.trim().isEmpty ||
+        ownername.trim().isEmpty ||
+        mobileno.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Kindly Provide all the data")),
+      );
+      return;
+    }
+
     DatabaseReference ref = FirebaseDatabase.instance.ref();
 
     final snapshot = await ref
@@ -248,6 +267,7 @@ class WorkshopSignupScreen extends StatelessWidget {
         .orderByChild('email')
         .equalTo(email)
         .get();
+    if (!context.mounted) return;
 
     if (snapshot.exists) {
       ScaffoldMessenger.of(
@@ -261,7 +281,10 @@ class WorkshopSignupScreen extends StatelessWidget {
       "password": password,
       "ownername": ownername,
       "workshopname": workshopname,
+      "mobileno": mobileno,
     });
+    if (!context.mounted) return;
+
     ScaffoldMessenger.of(
       context,
     ).showSnackBar(const SnackBar(content: Text("User Created Successfully")));
