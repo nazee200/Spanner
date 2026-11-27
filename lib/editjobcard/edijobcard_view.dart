@@ -169,7 +169,7 @@ class JobCardDetailsScreen extends StatelessWidget {
               fontWeight: FontWeight.w800,
             ),
           ),
-        if (trailingWidget != null) trailingWidget,
+        ?trailingWidget,
       ],
     );
   }

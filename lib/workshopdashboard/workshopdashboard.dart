@@ -3,7 +3,6 @@ import 'package:spanner/home/home.dart';
 import 'package:spanner/joborder/joborder_original_view.dart';
 import 'package:spanner/joborderlistview/joborderlist_view.dart';
 import 'package:spanner/settings/settings.dart';
-import 'package:spanner/splash/splash.dart';
 
 class WorkshopDashboard extends StatefulWidget {
   const WorkshopDashboard({super.key});

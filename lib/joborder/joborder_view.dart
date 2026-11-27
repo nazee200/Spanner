@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:spanner/services/globalvariables.dart';
 
 class JobOrder extends StatefulWidget {
   bool isOrdersSelected = true;

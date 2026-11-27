@@ -11,14 +11,78 @@ import 'dart:io';
 
 import 'package:spanner/workshopdashboard/workshopdashboard.dart';
 
-class SpannerLoginScreen extends StatelessWidget {
-  SpannerLoginScreen({super.key});
+const String _kRememberMe = 'remember_me';
 
+/// Call this from your Logout button so the app does not auto login again.
+Future<void> clearRememberedLogin() async {
+  final prefs = await SharedPreferences.getInstance();
+  await prefs.setBool(_kRememberMe, false);
+  await prefs.remove('password');
+}
+
+class SpannerLoginScreen extends StatefulWidget {
+  const SpannerLoginScreen({super.key});
+
+  @override
+  State<SpannerLoginScreen> createState() => _SpannerLoginScreenState();
+}
+
+class _SpannerLoginScreenState extends State<SpannerLoginScreen> {
   final TextEditingController emailid = TextEditingController();
   final TextEditingController password = TextEditingController();
 
+  bool rememberMe = false;
+  bool checkingSavedLogin = true; // true while we try the saved login
+  bool loggingIn = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _tryAutoLogin();
+  }
+
+  @override
+  void dispose() {
+    emailid.dispose();
+    password.dispose();
+    super.dispose();
+  }
+
+  /// If "Remember me" was ticked last time, sign in without showing the form.
+  Future<void> _tryAutoLogin() async {
+    final prefs = await SharedPreferences.getInstance();
+    final remembered = prefs.getBool(_kRememberMe) ?? false;
+    final savedEmail = prefs.getString('email');
+    final savedPassword = prefs.getString('password');
+
+    if (remembered && savedEmail != null && savedPassword != null) {
+      emailid.text = savedEmail;
+      password.text = savedPassword;
+      rememberMe = true;
+
+      final ok = await LoginUser(savedEmail, savedPassword, silent: true);
+      if (ok) return; // already navigated to the dashboard
+    }
+
+    if (mounted) setState(() => checkingSavedLogin = false);
+  }
+
+  Future<void> _onLoginPressed() async {
+    if (loggingIn) return;
+    setState(() => loggingIn = true);
+    await LoginUser(emailid.text.trim(), password.text);
+    if (mounted) setState(() => loggingIn = false);
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (checkingSavedLogin) {
+      return const Scaffold(
+        backgroundColor: Color(0xFFF3F5F8),
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+
     return Scaffold(
       backgroundColor: const Color(0xFFF3F5F8),
       body: SafeArea(
@@ -71,6 +135,7 @@ class SpannerLoginScreen extends StatelessWidget {
 
                 TextField(
                   controller: emailid,
+                  keyboardType: TextInputType.emailAddress,
                   decoration: InputDecoration(
                     hintText: "Email",
                     prefixIcon: const Icon(Icons.person_outline),
@@ -114,15 +179,46 @@ class SpannerLoginScreen extends StatelessWidget {
                   ),
                 ),
 
-                const SizedBox(height: 28),
+                const SizedBox(height: 12),
+
+                // 🔹 Remember me
+                InkWell(
+                  borderRadius: BorderRadius.circular(6),
+                  onTap: () => setState(() => rememberMe = !rememberMe),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      SizedBox(
+                        width: 24,
+                        height: 24,
+                        child: Checkbox(
+                          value: rememberMe,
+                          activeColor: const Color(0xFF1F4FBF),
+                          onChanged: (v) =>
+                              setState(() => rememberMe = v ?? false),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      const Text(
+                        "REMEMBER ME",
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: Colors.grey,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 1,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 20),
 
                 SizedBox(
                   width: double.infinity,
                   height: 50,
                   child: ElevatedButton(
-                    onPressed: () {
-                      LoginUser(emailid.text, password.text, context);
-                    },
+                    onPressed: loggingIn ? null : _onLoginPressed,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF1F4FBF),
                       shape: RoundedRectangleBorder(
@@ -130,22 +226,35 @@ class SpannerLoginScreen extends StatelessWidget {
                       ),
                       elevation: 4,
                     ),
-                    child: const Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          "LOGIN",
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
-                            letterSpacing: 1,
-                            fontWeight: FontWeight.w600,
+                    child: loggingIn
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : const Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                "LOGIN",
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 16,
+                                  letterSpacing: 1,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              SizedBox(width: 8),
+                              Icon(
+                                Icons.arrow_forward,
+                                size: 18,
+                                color: Colors.white,
+                              ),
+                            ],
                           ),
-                        ),
-                        SizedBox(width: 8),
-                        Icon(Icons.arrow_forward, size: 18),
-                      ],
-                    ),
                   ),
                 ),
 
@@ -220,68 +329,71 @@ class SpannerLoginScreen extends StatelessWidget {
     );
   }
 
-  Future<void> LoginUser(
+  /// Returns true when the user was signed in and the dashboard was opened.
+  /// [silent] = true is used for auto login: no snackbars on failure.
+  Future<bool> LoginUser(
     String email,
-    String password,
-    BuildContext context,
-  ) async {
-    DatabaseReference ref = FirebaseDatabase.instance.ref();
+    String password, {
+    bool silent = false,
+  }) async {
+    try {
+      DatabaseReference ref = FirebaseDatabase.instance.ref();
 
-    final snapshot = await ref
-        .child('user data')
-        .orderByChild('email')
-        .equalTo(email)
-        .get();
+      final snapshot = await ref
+          .child('user data')
+          .orderByChild('email')
+          .equalTo(email)
+          .get();
 
-    if (snapshot.exists) {
-      final data = snapshot.value as Map;
-      // print(snapshot.value);
-      // print(snapshot.value.runtimeType);
-      bool isValidUser = false;
-      // writeData(data);`
-
-      data.forEach((key, value) {
-        print('$key $value');
-        final user = value as Map;
-
-        if (user['password'] == password) {
-          isValidUser = true;
-        }
-      });
-
-      // print(readData());
-      if (isValidUser) {
-        //print('hi');
-
-        await saveLogin(data);
-        // print('hi2');
-        // print('email ${await getLogin('email')}');
-        // print('pasword ${await getLogin('password')}');
-        if (!context.mounted) return;
-        Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (context) => WorkshopDashboard()),
-        );
-      } else {
-        if (!context.mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Invalid email or password")),
-        );
+      if (!snapshot.exists) {
+        if (!silent) _showMessage("User not found");
+        return false;
       }
-    } else {
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text("User not found")));
+
+      final data = snapshot.value as Map;
+
+      Map? matchedUser;
+      for (final value in data.values) {
+        final user = value as Map;
+        if (user['password'].toString() == password) {
+          matchedUser = user;
+          break;
+        }
+      }
+
+      if (matchedUser == null) {
+        if (!silent) _showMessage("Invalid email or password");
+        return false;
+      }
+
+      await saveLogin(matchedUser, rememberMe);
+
+      if (!mounted) return true;
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (context) => WorkshopDashboard()),
+      );
+      return true;
+    } catch (e) {
+      // e.g. no internet during auto login: just show the login form
+      if (!silent) _showMessage("Could not log in. Check your connection.");
+      return false;
     }
+  }
+
+  void _showMessage(String text) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
   }
 
   Future<String> getFilePath() async {
     final dir = await getApplicationDocumentsDirectory();
+    print('dir $dir');
     return "${dir.path}/logindetails.txt";
   }
 
   Future<void> writeData(Map data) async {
     final path = await getFilePath();
+    print(path);
     final file = File(path);
     await file.writeAsString(data.toString());
   }
@@ -296,19 +408,23 @@ class SpannerLoginScreen extends StatelessWidget {
     return "";
   }
 
-  Future<void> saveLogin(Map data) async {
+  /// Saves the signed in user's details. The password (and the auto login
+  /// flag) is only kept when "Remember me" is ticked.
+  Future<void> saveLogin(Map user, bool remember) async {
     final prefs = await SharedPreferences.getInstance();
-    data.forEach((key, value) async {
-      final user = value as Map;
-      // print("${user['email']},${user['password']},${user['mobileno']}");
-      //if (user['email'] || user['email'] || user['email'])
 
-      await prefs.setString('email', user['email']!);
-      await prefs.setString('workshopname', user['workshopname']!);
-      await prefs.setString('ownername', user['ownername']!);
-      await prefs.setString('password', user['password']!.toString());
-      await prefs.setString('mobileno', user['mobileno']!.toString());
-    });
+    await prefs.setString('email', user['email'].toString());
+    await prefs.setString('workshopname', user['workshopname'].toString());
+    await prefs.setString('ownername', user['ownername'].toString());
+    await prefs.setString('mobileno', user['mobileno'].toString());
+
+    if (remember) {
+      await prefs.setString('password', user['password'].toString());
+      await prefs.setBool(_kRememberMe, true);
+    } else {
+      await prefs.remove('password');
+      await prefs.setBool(_kRememberMe, false);
+    }
   }
 
   Future<String?> getLogin(String data) async {

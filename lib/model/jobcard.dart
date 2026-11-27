@@ -1,123 +1,197 @@
-class JobCard {
-  String customerName;
-  String mobileNo;
-  String vehicleDetails;
-  String status;
-  int year;
-  String model;
-  String fuelLevel;
-  String docNo;
-  String docDate;
-  String estimatedDeliveryDate;
-  String deliveredDate;
-  String assignee;
-  List<Job> jobs;
-  List<Spare> spares;
+class Complaint {
+  final String id;
+  final String category;
+  final String description;
+  final String? technicianObservation;
+  final String? diagnosis;
+  final String? recommendedAction;
+  final String? customerApprovalStatus;
 
-  JobCard({
-    required this.customerName,
-    required this.mobileNo,
-    required this.vehicleDetails,
-    required this.status,
-    required this.year,
-    required this.model,
-    required this.fuelLevel,
-    required this.docNo,
-    required this.docDate,
-    required this.estimatedDeliveryDate,
-    required this.deliveredDate,
-    required this.assignee,
-    required this.jobs,
-    required this.spares,
+  Complaint({
+    required this.id,
+    required this.category,
+    required this.description,
+    this.technicianObservation,
+    this.diagnosis,
+    this.recommendedAction,
+    this.customerApprovalStatus,
   });
-
-  factory JobCard.fromMap(Map<String, dynamic> map) {
-    return JobCard(
-      customerName: map['customerName'],
-      mobileNo: map['mobileNo'],
-      vehicleDetails: map['vehicleDetails'],
-      status: map['status'],
-      year: map['year'],
-      model: map['model'],
-      fuelLevel: map['fuelLevel'],
-      docNo: map['docNo'],
-      docDate: map['docDate'],
-      estimatedDeliveryDate: map['estimatedDeliveryDate'],
-      deliveredDate: map['deliveredDate'],
-      assignee: map['assignee'],
-      jobs: List<Job>.from(map['jobs'].map((x) => Job.fromMap(x))),
-      spares: List<Spare>.from(map['spares'].map((x) => Spare.fromMap(x))),
-    );
-  }
 
   Map<String, dynamic> toMap() {
     return {
-      'customerName': customerName,
-      'mobileNo': mobileNo,
-      'vehicleDetails': vehicleDetails,
-      'status': status,
-      'year': year,
-      'model': model,
-      'fuelLevel': fuelLevel,
-      'docNo': docNo,
-      'docDate': docDate,
-      'estimatedDeliveryDate': estimatedDeliveryDate,
-      'deliveredDate': deliveredDate,
-      'assignee': assignee,
-      'jobs': jobs.map((e) => e.toMap()).toList(),
-      'spares': spares.map((e) => e.toMap()).toList(),
+      'id': id,
+      'category': category,
+      'description': description,
+      'technicianObservation': technicianObservation,
+      'diagnosis': diagnosis,
+      'recommendedAction': recommendedAction,
+      'customerApprovalStatus': customerApprovalStatus,
     };
+  }
+
+  factory Complaint.fromMap(Map<dynamic, dynamic> map) {
+    return Complaint(
+      id: map['id']?.toString() ?? '',
+      category: map['category']?.toString() ?? 'General',
+      description: map['description']?.toString() ?? '',
+      technicianObservation: map['technicianObservation']?.toString(),
+      diagnosis: map['diagnosis']?.toString(),
+      recommendedAction: map['recommendedAction']?.toString(),
+      customerApprovalStatus: map['customerApprovalStatus']?.toString(),
+    );
   }
 }
 
 class Job {
-  String voiceNotes;
-  String issue;
-  String status;
-  String image;
+  final String name;
+  final double price;
 
-  Job({
-    required this.voiceNotes,
-    required this.issue,
-    required this.status,
-    required this.image,
-  });
+  Job({required this.name, this.price = 0.0});
 
-  factory Job.fromMap(Map<String, dynamic> map) {
-    return Job(
-      voiceNotes: map['voiceNotes'],
-      issue: map['issue'],
-      status: map['status'],
-      image: map['image'],
-    );
-  }
+  Map<String, dynamic> toMap() => {'name': name, 'price': price};
 
-  Map<String, dynamic> toMap() {
-    return {
-      'voiceNotes': voiceNotes,
-      'issue': issue,
-      'status': status,
-      'image': image,
-    };
-  }
+  factory Job.fromMap(Map<dynamic, dynamic> map) => Job(
+    name: map['name']?.toString() ?? '',
+    price: (map['price'] is num) ? (map['price'] as num).toDouble() : 0.0,
+  );
 }
 
 class Spare {
-  String itemName;
-  double amount;
-  String remarks;
+  final String name;
+  final int quantity;
+  final double rate;
 
-  Spare({required this.itemName, required this.amount, required this.remarks});
+  Spare({required this.name, this.quantity = 1, this.rate = 0.0});
 
-  factory Spare.fromMap(Map<String, dynamic> map) {
-    return Spare(
-      itemName: map['itemName'],
-      amount: (map['amount'] as num).toDouble(),
-      remarks: map['remarks'],
-    );
-  }
+  Map<String, dynamic> toMap() => {
+    'name': name,
+    'quantity': quantity,
+    'rate': rate,
+  };
+
+  factory Spare.fromMap(Map<dynamic, dynamic> map) => Spare(
+    name: map['name']?.toString() ?? '',
+    quantity: (map['quantity'] is num) ? (map['quantity'] as num).toInt() : 1,
+    rate: (map['rate'] is num) ? (map['rate'] as num).toDouble() : 0.0,
+  );
+}
+
+class JobCard {
+  final String id;
+  final String docNo;
+  final String docDate;
+  final String jobType;
+  final String status;
+  final String estimatedDeliveryDate;
+  final String? deliveredDate;
+  final String assignee;
+
+  // Customer Details
+  final String customerName;
+  final String mobileNo;
+
+  // Vehicle Details (excluding inspection)
+  final String registrationNo;
+  final String make;
+  final String model;
+  final String year;
+  final String odometerReading;
+  final String fuelLevel;
+  final String? variant;
+  final String? fuelType;
+  final String? colour;
+
+  // Complaints & Work Items
+  final List<Complaint> complaints;
+  final List<Job> jobs;
+  final List<Spare> spares;
+
+  JobCard({
+    required this.id,
+    required this.docNo,
+    required this.docDate,
+    required this.jobType,
+    this.status = 'Open',
+    required this.estimatedDeliveryDate,
+    this.deliveredDate,
+    required this.assignee,
+    required this.customerName,
+    required this.mobileNo,
+    required this.registrationNo,
+    required this.make,
+    required this.model,
+    required this.year,
+    required this.odometerReading,
+    required this.fuelLevel,
+    this.variant,
+    this.fuelType,
+    this.colour,
+    required this.complaints,
+    this.jobs = const [],
+    this.spares = const [],
+  });
 
   Map<String, dynamic> toMap() {
-    return {'itemName': itemName, 'amount': amount, 'remarks': remarks};
+    return {
+      'id': id,
+      'docNo': docNo,
+      'docDate': docDate,
+      'jobType': jobType,
+      'status': status,
+      'estimatedDeliveryDate': estimatedDeliveryDate,
+      'deliveredDate': deliveredDate,
+      'assignee': assignee,
+      'customerName': customerName,
+      'mobileNo': mobileNo,
+      'registrationNo': registrationNo,
+      'make': make,
+      'model': model,
+      'year': year,
+      'odometerReading': odometerReading,
+      'fuelLevel': fuelLevel,
+      'variant': variant,
+      'fuelType': fuelType,
+      'colour': colour,
+      'complaints': complaints.map((c) => c.toMap()).toList(),
+      'jobs': jobs.map((j) => j.toMap()).toList(),
+      'spares': spares.map((s) => s.toMap()).toList(),
+    };
+  }
+
+  factory JobCard.fromMap(Map<dynamic, dynamic> map) {
+    final rawComplaints = map['complaints'] as List<dynamic>? ?? [];
+    final rawJobs = map['jobs'] as List<dynamic>? ?? [];
+    final rawSpares = map['spares'] as List<dynamic>? ?? [];
+
+    return JobCard(
+      id: map['id']?.toString() ?? '',
+      docNo: map['docNo']?.toString() ?? '',
+      docDate: map['docDate']?.toString() ?? '',
+      jobType: map['jobType']?.toString() ?? 'General Service',
+      status: map['status']?.toString() ?? 'Open',
+      estimatedDeliveryDate: map['estimatedDeliveryDate']?.toString() ?? '',
+      deliveredDate: map['deliveredDate']?.toString(),
+      assignee: map['assignee']?.toString() ?? '',
+      customerName: map['customerName']?.toString() ?? '',
+      mobileNo: map['mobileNo']?.toString() ?? '',
+      registrationNo: map['registrationNo']?.toString() ?? '',
+      make: map['make']?.toString() ?? '',
+      model: map['model']?.toString() ?? '',
+      year: map['year']?.toString() ?? '',
+      odometerReading: map['odometerReading']?.toString() ?? '',
+      fuelLevel: map['fuelLevel']?.toString() ?? '1/2',
+      variant: map['variant']?.toString(),
+      fuelType: map['fuelType']?.toString(),
+      colour: map['colour']?.toString(),
+      complaints: rawComplaints
+          .map((e) => Complaint.fromMap(Map<dynamic, dynamic>.from(e)))
+          .toList(),
+      jobs: rawJobs
+          .map((e) => Job.fromMap(Map<dynamic, dynamic>.from(e)))
+          .toList(),
+      spares: rawSpares
+          .map((e) => Spare.fromMap(Map<dynamic, dynamic>.from(e)))
+          .toList(),
+    );
   }
 }

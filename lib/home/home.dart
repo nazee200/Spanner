@@ -136,58 +136,58 @@ class _HomeScreenState extends State<HomeScreen> {
           const SizedBox(height: 20),
 
           // Parts Inventory Promo Card
-          Container(
-            width: double.infinity,
-            height: 160,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(24),
-              image: const DecorationImage(
-                image: NetworkImage(
-                  'https://images.unsplash.com/photo-1581092160562-40aa08e78837?q=80&w=500',
-                ),
-                fit: BoxFit.cover,
-              ),
-            ),
-            child: Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(24),
-                gradient: LinearGradient(
-                  colors: [Colors.black.withOpacity(0.8), Colors.transparent],
-                  begin: Alignment.centerLeft,
-                ),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    "Parts Inventory",
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const Text(
-                    "Check engine kit availability",
-                    style: TextStyle(color: Colors.white70),
-                  ),
-                  const Spacer(),
-                  ElevatedButton(
-                    onPressed: () {},
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      foregroundColor: const Color(0xFF3B82F6),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    child: const Text("QUICK CHECK"),
-                  ),
-                ],
-              ),
-            ),
-          ),
+          // Container(
+          //   width: double.infinity,
+          //   height: 160,
+          //   decoration: BoxDecoration(
+          //     borderRadius: BorderRadius.circular(24),
+          //     image: const DecorationImage(
+          //       image: NetworkImage(
+          //         'https://images.unsplash.com/photo-1581092160562-40aa08e78837?q=80&w=500',
+          //       ),
+          //       fit: BoxFit.cover,
+          //     ),
+          //   ),
+          //   child: Container(
+          //     padding: const EdgeInsets.all(20),
+          //     decoration: BoxDecoration(
+          //       borderRadius: BorderRadius.circular(24),
+          //       gradient: LinearGradient(
+          //         colors: [Colors.black.withOpacity(0.8), Colors.transparent],
+          //         begin: Alignment.centerLeft,
+          //       ),
+          //     ),
+          //     child: Column(
+          //       crossAxisAlignment: CrossAxisAlignment.start,
+          //       children: [
+          //         const Text(
+          //           "Parts Inventory",
+          //           style: TextStyle(
+          //             color: Colors.white,
+          //             fontSize: 18,
+          //             fontWeight: FontWeight.bold,
+          //           ),
+          //         ),
+          //         const Text(
+          //           "Check engine kit availability",
+          //           style: TextStyle(color: Colors.white70),
+          //         ),
+          //         const Spacer(),
+          //         ElevatedButton(
+          //           onPressed: () {},
+          //           style: ElevatedButton.styleFrom(
+          //             backgroundColor: Colors.white,
+          //             foregroundColor: const Color(0xFF3B82F6),
+          //             shape: RoundedRectangleBorder(
+          //               borderRadius: BorderRadius.circular(12),
+          //             ),
+          //           ),
+          //           child: const Text("QUICK CHECK"),
+          //         ),
+          //       ],
+          //     ),
+          //   ),
+          // ),
         ],
       ),
     );

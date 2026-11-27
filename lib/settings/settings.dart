@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:spanner/login/login.dart';
@@ -213,13 +211,17 @@ class SettingsScreen extends StatelessWidget {
 
                       // Log Out Button
                       OutlinedButton.icon(
-                        onPressed: () {
+                        onPressed: () async {
+                          await clearRememberedLogin();
+
+                          if (!context.mounted) return;
                           Navigator.of(context).pushReplacement(
                             MaterialPageRoute(
-                              builder: (context) => SpannerLoginScreen(),
+                              builder: (context) => const SpannerLoginScreen(),
                             ),
                           );
                         },
+
                         icon: const Icon(Icons.logout, color: Colors.red),
                         label: const Text(
                           'Log Out',

@@ -10,6 +10,7 @@ class JobOrderList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    jobcard = [];
     return FutureBuilder(
       future: getJobCards(),
       builder: (context, snapshot) {
