@@ -115,8 +115,38 @@ class _NewJobCardScreenState extends State<NewJobCardScreen> {
 
   String _twoDigits(int n) => n.toString().padLeft(2, '0');
 
+  String _monthgetter(int n) {
+    switch (n) {
+      case 1:
+        return 'Jan';
+
+      case 2:
+        return 'Feb';
+      case 3:
+        return 'Mar';
+      case 4:
+        return 'Apr';
+      case 5:
+        return 'May';
+      case 6:
+        return 'Jun';
+      case 7:
+        return 'Jul';
+      case 8:
+        return 'Aug';
+      case 9:
+        return 'Sep';
+      case 10:
+        return 'Oct';
+      case 11:
+        return 'Nov';
+      default:
+        return 'Dec';
+    }
+  }
+
   String _formatDate(DateTime date) =>
-      '${_twoDigits(date.day)}/${_twoDigits(date.month)}/${date.year}';
+      '${_twoDigits(date.day)} ${_monthgetter(date.month)} ${date.year}';
 
   Future<void> _pickDeliveryDate() async {
     final picked = await showDatePicker(

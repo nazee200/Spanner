@@ -84,15 +84,17 @@ class _WorkshopDashboardState extends State<WorkshopDashboard> {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          Navigator.of(
-            context,
-          ).push(MaterialPageRoute(builder: (context) => NewJobCardScreen()));
-        },
-        backgroundColor: const Color(0xFF3B82F6),
-        child: const Icon(Icons.add, color: Colors.white),
-      ),
+      // floatingActionButton: FloatingActionButton(
+      //   onPressed: () {
+      //     Navigator.of(
+      //       context,
+      //     ).push(MaterialPageRoute(builder: (context) => NewJobCardScreen())
+
+      //     );
+      //   },
+      //   backgroundColor: const Color(0xFF3B82F6),
+      //   child: const Icon(Icons.add, color: Colors.white),
+      // ),
     );
   }
 }

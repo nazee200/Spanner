@@ -42,6 +42,30 @@ class Complaint {
   }
 }
 
+class StatusLog {
+  final String status;
+  final String remarks;
+  final String updatedAt;
+
+  StatusLog({
+    required this.status,
+    required this.remarks,
+    required this.updatedAt,
+  });
+
+  Map<String, dynamic> toMap() => {
+    'status': status,
+    'remarks': remarks,
+    'updatedAt': updatedAt,
+  };
+
+  factory StatusLog.fromMap(Map<dynamic, dynamic> map) => StatusLog(
+    status: map['status']?.toString() ?? '',
+    remarks: map['remarks']?.toString() ?? '',
+    updatedAt: map['updatedAt']?.toString() ?? '',
+  );
+}
+
 class Job {
   final String name;
   final double price;
@@ -82,6 +106,8 @@ class JobCard {
   final String docDate;
   final String jobType;
   final String status;
+  final String? repairRemarks;
+  final List<StatusLog> statusHistory;
   final String estimatedDeliveryDate;
   final String? deliveredDate;
   final String assignee;
@@ -106,12 +132,16 @@ class JobCard {
   final List<Job> jobs;
   final List<Spare> spares;
 
+  bool get isCompleted => status.toLowerCase() == 'completed';
+
   JobCard({
     required this.id,
     required this.docNo,
     required this.docDate,
     required this.jobType,
     this.status = 'Open',
+    this.repairRemarks,
+    this.statusHistory = const [],
     required this.estimatedDeliveryDate,
     this.deliveredDate,
     required this.assignee,
@@ -138,6 +168,8 @@ class JobCard {
       'docDate': docDate,
       'jobType': jobType,
       'status': status,
+      'repairRemarks': repairRemarks,
+      'statusHistory': statusHistory.map((s) => s.toMap()).toList(),
       'estimatedDeliveryDate': estimatedDeliveryDate,
       'deliveredDate': deliveredDate,
       'assignee': assignee,
@@ -160,6 +192,7 @@ class JobCard {
 
   factory JobCard.fromMap(Map<dynamic, dynamic> map) {
     final rawComplaints = map['complaints'] as List<dynamic>? ?? [];
+    final rawStatusHistory = map['statusHistory'] as List<dynamic>? ?? [];
     final rawJobs = map['jobs'] as List<dynamic>? ?? [];
     final rawSpares = map['spares'] as List<dynamic>? ?? [];
 
@@ -169,6 +202,10 @@ class JobCard {
       docDate: map['docDate']?.toString() ?? '',
       jobType: map['jobType']?.toString() ?? 'General Service',
       status: map['status']?.toString() ?? 'Open',
+      repairRemarks: map['repairRemarks']?.toString(),
+      statusHistory: rawStatusHistory
+          .map((e) => StatusLog.fromMap(Map<dynamic, dynamic>.from(e)))
+          .toList(),
       estimatedDeliveryDate: map['estimatedDeliveryDate']?.toString() ?? '',
       deliveredDate: map['deliveredDate']?.toString(),
       assignee: map['assignee']?.toString() ?? '',
