@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:spanner/home/home.dart';
-import 'package:spanner/joborder/joborder_original_view.dart';
-import 'package:spanner/joborderlistview/joborderlist_view.dart';
-import 'package:spanner/settings/settings.dart';
+import '../configure/confgure.dart';
+import '../home/home.dart';
+import '../joborderlistview/joborderlist_view.dart';
+import '../settings/settings.dart';
 
 class WorkshopDashboard extends StatefulWidget {
   const WorkshopDashboard({super.key});
@@ -12,89 +12,54 @@ class WorkshopDashboard extends StatefulWidget {
 }
 
 class _WorkshopDashboardState extends State<WorkshopDashboard> {
-  int _currentindex = 0;
-  final Screen = [HomeScreen(), JobOrderList(), SettingsScreen()];
+  static const Color _navy = Color(0xFF0A2458);
+
+  int _currentIndex = 0;
 
   @override
   Widget build(BuildContext context) {
+    final screens = <Widget>[
+      HomeScreen(onViewAll: () => setState(() => _currentIndex = 1)),
+      const JobOrderList(),
+      const ConfigureScreen(),
+      SettingsScreen(),
+    ];
+
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'SPANNER',
-              style: TextStyle(
-                color: Colors.grey[400],
-                fontSize: 12,
-                letterSpacing: 1.2,
-              ),
-            ),
-            const Text(
-              'Workshop',
-              style: TextStyle(
-                color: Colors.black87,
-                fontWeight: FontWeight.bold,
-                fontSize: 24,
-              ),
-            ),
-          ],
-        ),
-        // actions: [
-        //   IconButton(
-        //     icon: Icon(Icons.notifications_none, color: Colors.grey[400]),
-        //     onPressed: () {},
-        //   ),
-        //   const Padding(
-        //     padding: EdgeInsets.only(right: 16.0),
-        //     child: CircleAvatar(backgroundColor: Color(0xFFEEDCC6), radius: 18),
-        //   ),
-        // ],
-      ),
-      body: Screen[_currentindex],
+      body: SafeArea(child: screens[_currentIndex]),
       bottomNavigationBar: BottomNavigationBar(
-        onTap: (value) {
-          setState(() {
-            _currentindex = value;
-          });
-        },
+        currentIndex: _currentIndex,
+        onTap: (index) => setState(() => _currentIndex = index),
         type: BottomNavigationBarType.fixed,
-        selectedItemColor: const Color(0xFF3B82F6),
-        unselectedItemColor: Colors.grey,
-        currentIndex: _currentindex,
+        selectedItemColor: _navy,
+        unselectedItemColor: const Color(0xFF94A3B8),
+        selectedLabelStyle: const TextStyle(
+          fontWeight: FontWeight.w700,
+          fontSize: 12,
+        ),
         items: const [
           BottomNavigationBarItem(
-            icon: Icon(Icons.grid_view_rounded),
-            label: 'HOME',
+            icon: Icon(Icons.home_outlined),
+            activeIcon: Icon(Icons.home),
+            label: 'Home',
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.assignment_outlined),
-            label: 'JOBS',
+            activeIcon: Icon(Icons.assignment),
+            label: 'Jobs',
           ),
-          // BottomNavigationBarItem(
-          //   icon: Icon(Icons.shopping_bag_outlined),
-          //   label: 'STOCK',
-          // ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.tune_outlined),
+            activeIcon: Icon(Icons.tune),
+            label: 'Configure',
+          ),
           BottomNavigationBarItem(
             icon: Icon(Icons.settings_outlined),
-            label: 'SETTINGS',
+            activeIcon: Icon(Icons.settings),
+            label: 'Settings',
           ),
         ],
       ),
-      // floatingActionButton: FloatingActionButton(
-      //   onPressed: () {
-      //     Navigator.of(
-      //       context,
-      //     ).push(MaterialPageRoute(builder: (context) => NewJobCardScreen())
-
-      //     );
-      //   },
-      //   backgroundColor: const Color(0xFF3B82F6),
-      //   child: const Icon(Icons.add, color: Colors.white),
-      // ),
     );
   }
 }

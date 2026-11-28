@@ -339,6 +339,8 @@ class _NewJobCardScreenState extends State<NewJobCardScreen> {
             TextFormField(
               controller: _mobileNoController,
               keyboardType: TextInputType.phone,
+              maxLength: 10,
+
               decoration: _inputDecoration('e.g. +91 98765 43210'),
               validator: (v) => (v == null || v.trim().length < 7)
                   ? 'Enter a valid phone number'

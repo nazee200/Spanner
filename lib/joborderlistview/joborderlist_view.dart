@@ -77,20 +77,20 @@ class _JobOrderListState extends State<JobOrderList> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _bgColor,
-      appBar: AppBar(
-        backgroundColor: _bgColor,
-        elevation: 0,
-        centerTitle: true,
-        title: const Text(
-          'JOB CARDS',
-          style: TextStyle(
-            color: _navy,
-            fontSize: 16,
-            fontWeight: FontWeight.w800,
-            letterSpacing: 1.0,
-          ),
-        ),
-      ),
+      // appBar: AppBar(
+      //   backgroundColor: _bgColor,
+      //   elevation: 0,
+      //   centerTitle: true,
+      //   title: const Text(
+      //     'JOB CARDS',
+      //     style: TextStyle(
+      //       color: _navy,
+      //       fontSize: 16,
+      //       fontWeight: FontWeight.w800,
+      //       letterSpacing: 1.0,
+      //     ),
+      //   ),
+      // ),
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: _navy,
         foregroundColor: Colors.white,
@@ -167,6 +167,7 @@ class _JobOrderListState extends State<JobOrderList> {
                   selected: selected,
                   selectedColor: _navy,
                   backgroundColor: Colors.white,
+                  checkmarkColor: Colors.white,
                   labelStyle: TextStyle(
                     color: selected ? Colors.white : _navy,
                     fontSize: 12,
@@ -296,12 +297,41 @@ class _JobCardTile extends StatelessWidget {
   static const Color _labelColor = Color(0xFF475569);
   static const Color _borderColor = Color(0xFFE2E8F0);
 
+  String _monthgetter(int n) {
+    switch (n) {
+      case 1:
+        return 'Jan';
+      case 2:
+        return 'Feb';
+      case 3:
+        return 'Mar';
+      case 4:
+        return 'Apr';
+      case 5:
+        return 'May';
+      case 6:
+        return 'Jun';
+      case 7:
+        return 'Jul';
+      case 8:
+        return 'Aug';
+      case 9:
+        return 'Sep';
+      case 10:
+        return 'Oct';
+      case 11:
+        return 'Nov';
+      default:
+        return 'Dec';
+    }
+  }
+
   String _formatIsoDate(String iso) {
     final parsed = DateTime.tryParse(iso);
     if (parsed == null) return iso;
     final d = parsed.day.toString().padLeft(2, '0');
     final m = parsed.month.toString().padLeft(2, '0');
-    return '$d/$m/${parsed.year}';
+    return '$d $_monthgetter(m) ${parsed.year}';
   }
 
   Color _statusBgColor(String status) {
@@ -635,12 +665,12 @@ class _MiniSpec extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 14, color: const Color(0xFF64748B)),
+        Icon(icon, size: 14, color: const Color.fromARGB(255, 254, 254, 255)),
         const SizedBox(width: 4),
         Text(
           text,
           style: const TextStyle(
-            color: Color(0xFF475569),
+            color: Color.fromARGB(255, 253, 253, 254),
             fontSize: 12,
             fontWeight: FontWeight.w600,
           ),
