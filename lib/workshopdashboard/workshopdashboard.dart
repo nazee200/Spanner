@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:spanner/billing/billing_view.dart';
 import '../configure/confgure.dart';
 import '../home/home.dart';
 import '../joborderlistview/joborderlist_view.dart';
@@ -21,7 +22,8 @@ class _WorkshopDashboardState extends State<WorkshopDashboard> {
     final screens = <Widget>[
       HomeScreen(onViewAll: () => setState(() => _currentIndex = 1)),
       const JobOrderList(),
-      const ConfigureScreen(),
+      //const ConfigureScreen(),
+      BillingScreen(),
       SettingsScreen(),
     ];
 
@@ -48,10 +50,15 @@ class _WorkshopDashboardState extends State<WorkshopDashboard> {
             activeIcon: Icon(Icons.assignment),
             label: 'Jobs',
           ),
+          // BottomNavigationBarItem(
+          //   icon: Icon(Icons.tune_outlined),
+          //   activeIcon: Icon(Icons.tune),
+          //   label: 'Configure',
+          // ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.tune_outlined),
-            activeIcon: Icon(Icons.tune),
-            label: 'Configure',
+            icon: Icon(Icons.currency_rupee_outlined),
+            activeIcon: Icon(Icons.currency_rupee_outlined),
+            label: 'Bill',
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.settings_outlined),

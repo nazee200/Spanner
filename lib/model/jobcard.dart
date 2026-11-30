@@ -232,3 +232,116 @@ class JobCard {
     );
   }
 }
+
+class Bill {
+  final String id;
+  final String billNo;
+  final String billDate;
+  final String jobCardId;
+  final String jobCardDocNo;
+  final String customerName;
+  final String mobileNo;
+  final String registrationNo;
+  final String vehicleSummary;
+  final List<Job> jobs;
+  final List<Spare> spares;
+  final double laborTotal;
+  final double sparesTotal;
+  final double discount;
+  final double taxAmount;
+  final double grandTotal;
+  final String paymentMode; // Cash, Card, UPI
+  final String? paymentRef;
+  final double paidAmount;
+  final double balanceDue;
+  final String paymentStatus; // Paid, Partial, Unpaid
+  final String? remarks;
+
+  Bill({
+    required this.id,
+    required this.billNo,
+    required this.billDate,
+    required this.jobCardId,
+    required this.jobCardDocNo,
+    required this.customerName,
+    required this.mobileNo,
+    required this.registrationNo,
+    required this.vehicleSummary,
+    required this.jobs,
+    required this.spares,
+    required this.laborTotal,
+    required this.sparesTotal,
+    this.discount = 0.0,
+    this.taxAmount = 0.0,
+    required this.grandTotal,
+    required this.paymentMode,
+    this.paymentRef,
+    required this.paidAmount,
+    required this.balanceDue,
+    required this.paymentStatus,
+    this.remarks,
+  });
+
+  Map<String, dynamic> toMap() {
+    return {
+      'id': id,
+      'billNo': billNo,
+      'billDate': billDate,
+      'jobCardId': jobCardId,
+      'jobCardDocNo': jobCardDocNo,
+      'customerName': customerName,
+      'mobileNo': mobileNo,
+      'registrationNo': registrationNo,
+      'vehicleSummary': vehicleSummary,
+      'jobs': jobs.map((j) => j.toMap()).toList(),
+      'spares': spares.map((s) => s.toMap()).toList(),
+      'laborTotal': laborTotal,
+      'sparesTotal': sparesTotal,
+      'discount': discount,
+      'taxAmount': taxAmount,
+      'grandTotal': grandTotal,
+      'paymentMode': paymentMode,
+      'paymentRef': paymentRef,
+      'paidAmount': paidAmount,
+      'balanceDue': balanceDue,
+      'paymentStatus': paymentStatus,
+      'remarks': remarks,
+    };
+  }
+
+  factory Bill.fromMap(Map<dynamic, dynamic> map) {
+    final rawJobs = map['jobs'] as List<dynamic>? ?? [];
+    final rawSpares = map['spares'] as List<dynamic>? ?? [];
+
+    double toDouble(dynamic val) => (val is num) ? val.toDouble() : 0.0;
+
+    return Bill(
+      id: map['id']?.toString() ?? '',
+      billNo: map['billNo']?.toString() ?? '',
+      billDate: map['billDate']?.toString() ?? '',
+      jobCardId: map['jobCardId']?.toString() ?? '',
+      jobCardDocNo: map['jobCardDocNo']?.toString() ?? '',
+      customerName: map['customerName']?.toString() ?? '',
+      mobileNo: map['mobileNo']?.toString() ?? '',
+      registrationNo: map['registrationNo']?.toString() ?? '',
+      vehicleSummary: map['vehicleSummary']?.toString() ?? '',
+      jobs: rawJobs
+          .map((e) => Job.fromMap(Map<dynamic, dynamic>.from(e)))
+          .toList(),
+      spares: rawSpares
+          .map((e) => Spare.fromMap(Map<dynamic, dynamic>.from(e)))
+          .toList(),
+      laborTotal: toDouble(map['laborTotal']),
+      sparesTotal: toDouble(map['sparesTotal']),
+      discount: toDouble(map['discount']),
+      taxAmount: toDouble(map['taxAmount']),
+      grandTotal: toDouble(map['grandTotal']),
+      paymentMode: map['paymentMode']?.toString() ?? 'Cash',
+      paymentRef: map['paymentRef']?.toString(),
+      paidAmount: toDouble(map['paidAmount']),
+      balanceDue: toDouble(map['balanceDue']),
+      paymentStatus: map['paymentStatus']?.toString() ?? 'Paid',
+      remarks: map['remarks']?.toString(),
+    );
+  }
+}

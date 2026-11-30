@@ -670,7 +670,7 @@ class _MiniSpec extends StatelessWidget {
         Text(
           text,
           style: const TextStyle(
-            color: Color.fromARGB(255, 253, 253, 254),
+            color: Color(0xFF0A2458),
             fontSize: 12,
             fontWeight: FontWeight.w600,
           ),
